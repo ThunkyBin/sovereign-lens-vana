@@ -1,0 +1,27 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+test("landing, legal pages and fixture insight flow are usable", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle(/Sovereign Lens/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("digital life");
+
+  // @axe-core/playwright currently types against the SDK's older compatible playwright-core.
+  const landingA11y = await new AxeBuilder({ page: page as never })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(landingA11y.violations.filter(({ impact }) => impact === "critical" || impact === "serious")).toEqual([]);
+
+  await page.getByRole("button", { name: "Explore demo" }).click();
+  await expect(page.getByText(/6 signals · 3 periods/)).toBeVisible();
+  await expect(page.getByText("Software & AI").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Delete my profile" }).click();
+  await expect(page.getByRole("status")).toContainText("cleared");
+  await expect(page.getByRole("button", { name: "Export profile" })).toBeDisabled();
+
+  for (const path of ["/privacy", "/terms", "/support"]) {
+    await page.goto(path);
+    await expect(page.locator("main h1")).toBeVisible();
+  }
+});

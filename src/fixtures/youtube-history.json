@@ -1,0 +1,40 @@
+{
+  "data": {
+    "youtube": {
+      "history": [
+        {
+          "header": "YouTube",
+          "title": "Watched Build a private AI app with TypeScript",
+          "subtitles": [{ "name": "Practical Developer" }],
+          "time": "2026-01-10T18:20:00.000Z"
+        },
+        {
+          "videoTitle": "Ethereum wallet security explained",
+          "channelTitle": "Open Web3 Academy",
+          "watchedAt": "2026-01-14T09:00:00.000Z"
+        },
+        {
+          "snippet": {
+            "title": "Machine learning foundations with Python",
+            "channelTitle": "Open Learning",
+            "publishedAt": "2026-02-03T12:30:00.000Z"
+          }
+        },
+        {
+          "name": "Strength training and sleep science",
+          "author": { "name": "Everyday Health" },
+          "timestamp": "2026-02-09T07:10:00.000Z"
+        },
+        {
+          "title": "Watched Modern art and design history",
+          "subtitles": [{ "name": "Culture Studio" }],
+          "time": "2026-03-01T15:00:00.000Z"
+        },
+        {
+          "title": "A quiet walk through Istanbul",
+          "time": "not-a-date"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,71 @@
+# Sovereign Lens
+
+Sovereign Lens turns user-approved Vana data into a private, portable interest passport. The first source is `youtube.history`: raw history is processed transiently, while only aggregate topic scores, trends, and learning steps may be cached.
+
+> Sovereign Lens does not prove personhood, Sybil resistance, investment suitability, or airdrop eligibility. Building or using it does not guarantee any token, grant, or reward.
+
+## What works
+
+- SIWE wallet authentication with nonce and replay protection
+- Vana Data Connect session, polling, scoped read, and signed manifest using `@opendatalabs/connect`
+- Secret-free fixture mode for local review
+- Deterministic YouTube normalization and aggregate-only insights
+- Optional OpenAI summary using aggregate signals only
+- Session-bound, exactly-once paid-read claim with Postgres transaction protection
+- Privacy, terms, support, delete, export, health, and webhook surfaces
+- English/Turkish product UI and accessible responsive design
+
+## Safe local start
+
+Requirements: Node.js 22 LTS and npm. Do not use a valuable wallet as the builder identity.
+
+```bash
+npm install
+copy .env.example .env.local
+npm run dev
+```
+
+Fixture mode is active when `VANA_APP_PRIVATE_KEY` is absent. Open `http://localhost:3000`, choose **Explore demo**, and the same session/status/data API shape runs without a paid Vana read.
+
+Before production, generate unique `SESSION_SECRET`, `USER_ID_PEPPER`, and `CRON_SECRET` values; configure Neon Postgres; apply the SQL files in `drizzle/` in order; and set `ALLOW_DEMO_MODE=false`. Production rejects `FIXTURE_MODE=true` and fails health checks when real Vana or retention dependencies are absent.
+
+## Vana setup
+
+1. Deploy a stable preview origin and register a dedicated, low-balance Moksha builder identity for that exact URL.
+2. Add the builder private key directly to the host's sensitive environment settings as `VANA_APP_PRIVATE_KEY`. Never paste it into chat, issues, commits, screenshots, or client variables.
+3. Set `APP_URL`, `NEXT_PUBLIC_APP_URL`, `VANA_ENV=dev`, and `VANA_NETWORK=moksha`.
+4. Confirm `/manifest.json`, `/privacy`, `/terms`, `/support`, and `/api/webhook` are public on the same origin.
+5. Complete approve, read, export, delete, and revoke testing with Vana Data Connect/Desktop.
+
+Mainnet needs a different production builder key, registration, environment, and low escrow balance. Do not reuse the airdrop/user wallet key.
+
+Mainnet remains closed unless `MAINNET_CANARY=true` and the signed-in pseudonymous user exactly matches `CANARY_USER_ID`. This is intentionally a single-user canary gate, not a public-launch switch.
+
+## Optional AI
+
+The deterministic result is always available. If `OPENAI_API_KEY` is configured and the user explicitly opts in, only aggregate topic labels, counts, and trends are sent through the Responses API with `store: false`. Raw titles, channel names, grant identifiers, and wallet addresses are excluded.
+
+## Checks
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run test:e2e
+npm run build
+npm audit --omit=dev --audit-level=high
+```
+
+The paid-read concurrency test must use a disposable Postgres/Neon database:
+
+```bash
+TEST_DATABASE_URL=... ALLOW_TEST_DATABASE_MUTATION=true npm run test:db
+```
+
+The repository includes a manually triggered, protected `Database integration` workflow for that release gate. Never point it at a production database.
+
+See [architecture](docs/architecture.md), [security policy](SECURITY.md), and the [Vana grant evidence checklist](docs/grant-application.md).
+
+## License
+
+MIT

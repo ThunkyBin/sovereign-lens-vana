@@ -1,0 +1,4 @@
+export default function SupportPage() {
+  // eslint-disable-next-line @next/next/no-html-link-for-pages
+  return <main className="legal-page"><a href="/">← Sovereign Lens</a><p className="eyebrow"><span />SUPPORT</p><h1>Keep control of your data</h1><section><h2>Before contacting support</h2><p>If Vana approval is pending, confirm Data Connect/Desktop is open and the requested scope is available. If a read becomes ambiguous, the app deliberately stops rather than retrying and spending escrow again.</p></section><section><h2>Security</h2><p>Never send a seed phrase, wallet private key, builder key, grant payload or raw history. Security reports should include only reproducible steps and redacted identifiers.</p></section><section><h2>Contact</h2><p>Until a project mailbox is configured, open a GitHub issue in the public repository without personal data. A dedicated support address must be configured before mainnet launch.</p></section></main>;
+}
