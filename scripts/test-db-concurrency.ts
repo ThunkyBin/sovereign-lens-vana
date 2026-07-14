@@ -38,7 +38,7 @@ const grant = {
   grantId: `${prefix}-grant`,
   userAddress: "0x000000000000000000000000000000000000dEaD",
   builderAddress: "0x000000000000000000000000000000000000bEEF",
-  scopes: ["youtube.history"],
+  scopes: ["youtube.watch_history"],
   appUserId: userId,
 };
 

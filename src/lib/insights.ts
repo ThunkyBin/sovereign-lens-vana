@@ -99,6 +99,8 @@ const WRAPPER_KEYS = [
   "entries",
   "youtubeHistory",
   "youtube_history",
+  "youtubeWatchHistory",
+  "youtube_watch_history",
 ] as const;
 
 function stringValue(value: unknown): string | null {
@@ -288,7 +290,7 @@ export function buildInterestPassport(
   return InterestPassportSchema.parse({
     schemaVersion: "1.0",
     generatedAt: (options.now ?? new Date()).toISOString(),
-    source: "youtube.history",
+    source: "youtube.watch_history",
     sourceRange: {
       from: dates.at(0) ?? null,
       to: dates.at(-1) ?? null,

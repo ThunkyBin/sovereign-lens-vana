@@ -29,7 +29,7 @@ type FlowState = "idle" | "signing" | "consent" | "waiting" | "ready" | "error";
 type Passport = {
   schemaVersion: "1.0";
   generatedAt: string;
-  source: "youtube.history";
+  source: "youtube.watch_history";
   sourceRange: { from: string | null; to: string | null };
   sampleSize: number;
   datedSampleSize: number;
@@ -84,7 +84,7 @@ const copy = {
     revoke: "Revocable Vana access",
     noClaim: "No airdrop or eligibility claims",
     consentTitle: "Connect your YouTube history?",
-    consentBody: "Sovereign Lens requests revocable, read-only access to youtube.history. Raw titles stay transient; only your derived profile may be cached for the stated retention period.",
+    consentBody: "Sovereign Lens requests revocable, read-only access to youtube.watch_history. Raw titles stay transient; only your derived profile may be cached for the stated retention period.",
     approve: "Continue in Vana",
     cancel: "Not now",
     waiting: "Waiting for secure approval…",
@@ -127,7 +127,7 @@ const copy = {
     revoke: "İptal edilebilir Vana erişimi",
     noClaim: "Airdrop veya uygunluk iddiası yok",
     consentTitle: "YouTube geçmişini bağla?",
-    consentBody: "Sovereign Lens, youtube.history için iptal edilebilir salt okunur erişim ister. Ham başlıklar geçicidir; yalnız türetilmiş profil belirtilen saklama süresince önbelleğe alınabilir.",
+    consentBody: "Sovereign Lens, youtube.watch_history için iptal edilebilir salt okunur erişim ister. Ham başlıklar geçicidir; yalnız türetilmiş profil belirtilen saklama süresince önbelleğe alınabilir.",
     approve: "Vana ile devam et",
     cancel: "Şimdi değil",
     waiting: "Güvenli onay bekleniyor…",
@@ -361,7 +361,7 @@ export function SovereignLens() {
 
         <section className="signal-strip" aria-label="Product principles">
           <div><LockKeyhole /><span>{t.noRaw}</span></div>
-          <div><Database /><span>youtube.history</span></div>
+          <div><Database /><span>youtube.watch_history</span></div>
           <div><Globe2 /><span>Vana Moksha</span></div>
           <div><Zap /><span>Deterministic insights</span></div>
         </section>
@@ -426,7 +426,7 @@ export function SovereignLens() {
       {(flow === "consent" || flow === "waiting" || flow === "error") && (
         <div className="modal-backdrop" role="presentation">
           <section className="consent-modal" role="dialog" aria-modal="true" aria-labelledby="consent-title">
-            {flow === "waiting" ? <><div className="modal-icon"><RefreshCw className="spin" /></div><h2 id="consent-title">{t.waiting}</h2><p>Keep this window open while Vana confirms your permission.</p></> : flow === "error" ? <><div className="modal-icon error-icon"><X /></div><h2 id="consent-title">Connection paused</h2><p>{t.error}</p><button className="button button-primary full" onClick={exploreDemo}>{t.demo}</button><button className="text-button" onClick={() => setFlow("idle")}>{t.cancel}</button></> : <><div className="modal-icon"><Database /></div><span className="micro-label">youtube.history · READ ONLY · REVOCABLE</span><h2 id="consent-title">{t.consentTitle}</h2><p>{t.consentBody}</p><div className="permission-row"><ShieldCheck /><div><strong>Controlled by you</strong><span>Revoke access anytime in Vana.</span></div></div><label className="permission-row"><input type="checkbox" checked={aiOptIn} onChange={(event) => setAiOptIn(event.target.checked)} /><div><strong>Optional AI summary</strong><span>Only aggregate topic scores leave the analysis step.</span></div></label><button className="button button-primary full" onClick={startVanaSession}>{t.approve}<ChevronRight size={18} /></button><button className="text-button" onClick={() => setFlow("idle")}>{t.cancel}</button></>}
+            {flow === "waiting" ? <><div className="modal-icon"><RefreshCw className="spin" /></div><h2 id="consent-title">{t.waiting}</h2><p>Keep this window open while Vana confirms your permission.</p></> : flow === "error" ? <><div className="modal-icon error-icon"><X /></div><h2 id="consent-title">Connection paused</h2><p>{t.error}</p><button className="button button-primary full" onClick={exploreDemo}>{t.demo}</button><button className="text-button" onClick={() => setFlow("idle")}>{t.cancel}</button></> : <><div className="modal-icon"><Database /></div><span className="micro-label">youtube.watch_history · READ ONLY · REVOCABLE</span><h2 id="consent-title">{t.consentTitle}</h2><p>{t.consentBody}</p><div className="permission-row"><ShieldCheck /><div><strong>Controlled by you</strong><span>Revoke access anytime in Vana.</span></div></div><label className="permission-row"><input type="checkbox" checked={aiOptIn} onChange={(event) => setAiOptIn(event.target.checked)} /><div><strong>Optional AI summary</strong><span>Only aggregate topic scores leave the analysis step.</span></div></label><button className="button button-primary full" onClick={startVanaSession}>{t.approve}<ChevronRight size={18} /></button><button className="text-button" onClick={() => setFlow("idle")}>{t.cancel}</button></>}
           </section>
         </div>
       )}

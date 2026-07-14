@@ -1,6 +1,6 @@
 # Sovereign Lens
 
-Sovereign Lens turns user-approved Vana data into a private, portable interest passport. The first source is `youtube.history`: raw history is processed transiently, while only aggregate topic scores, trends, and learning steps may be cached.
+Sovereign Lens turns user-approved Vana data into a private, portable interest passport. The first source is `youtube.watch_history`: raw history is processed transiently, while only aggregate topic scores, trends, and learning steps may be cached.
 
 > Sovereign Lens does not prove personhood, Sybil resistance, investment suitability, or airdrop eligibility. Building or using it does not guarantee any token, grant, or reward.
 

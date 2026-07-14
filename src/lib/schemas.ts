@@ -35,7 +35,7 @@ export const LearningStepSchema = z.object({
 export const InterestPassportSchema = z.object({
   schemaVersion: z.literal("1.0"),
   generatedAt: z.string().datetime({ offset: true }),
-  source: z.literal("youtube.history"),
+  source: z.literal("youtube.watch_history"),
   sourceRange: z.object({
     from: z.string().datetime({ offset: true }).nullable(),
     to: z.string().datetime({ offset: true }).nullable(),

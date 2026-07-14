@@ -5,10 +5,10 @@ describe("paid-read idempotency", () => {
   it("allows exactly one concurrent claim and caches the result", async () => {
     const sessionId = `fixture_test_${crypto.randomUUID()}`;
     const userId = `user_${crypto.randomUUID()}`;
-    await createAccessRequest({ sessionId, userId, scopes: ["youtube.history"], expiresAt: new Date(Date.now() + 60_000).toISOString() });
+    await createAccessRequest({ sessionId, userId, scopes: ["youtube.watch_history"], expiresAt: new Date(Date.now() + 60_000).toISOString() });
     const grant = {
       grantId: "fixture-grant-test", userAddress: "0x000000000000000000000000000000000000dEaD",
-      builderAddress: "0x000000000000000000000000000000000000bEEF", scopes: ["youtube.history"],
+      builderAddress: "0x000000000000000000000000000000000000bEEF", scopes: ["youtube.watch_history"],
     };
     await expect(saveGrant(sessionId, userId, grant)).resolves.toBe(true);
 

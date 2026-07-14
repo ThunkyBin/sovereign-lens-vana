@@ -1,7 +1,7 @@
 # Architecture and data flow
 
 1. The browser obtains a short-lived nonce and signs a SIWE message. The server verifies domain, nonce, and signature, then issues an HTTP-only session cookie.
-2. An authenticated user starts a Vana Connect session requesting only `youtube.history`. The server stores an HMAC of the session ID associated with the pseudonymous user ID.
+2. An authenticated user starts a Vana Connect session requesting only `youtube.watch_history`. The server stores an HMAC of the session ID associated with the pseudonymous user ID.
 3. Status polling verifies session ownership. An approved grant is encrypted at rest until the first read.
 4. A transactional state change from `approved` to `processing` is the paid-read lock. Concurrent requests cannot issue additional reads.
 5. The server receives plaintext from the user's Personal Server, normalizes it in memory, and emits only aggregate passport fields. Raw records leave scope after the request.

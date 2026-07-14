@@ -3,7 +3,7 @@ import type { GrantPayload, SessionPollResult } from "@opendatalabs/connect/core
 import { privateKeyToAccount } from "viem/accounts";
 import { assertRuntimeConfiguration, env, fixtureMode } from "@/lib/env";
 
-const SCOPES = ["youtube.history"];
+const SCOPES = ["youtube.watch_history"];
 const privateKey = env.VANA_APP_PRIVATE_KEY as `0x${string}` | undefined;
 
 export function requestedScopes() { return SCOPES; }
