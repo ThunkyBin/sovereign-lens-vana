@@ -11,17 +11,19 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   webServer: process.env.PLAYWRIGHT_EXTERNAL_SERVER ? undefined : {
-    command: "npm run dev -- --hostname 127.0.0.1 --port 3100",
+    command: `"${process.execPath}" node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3100`,
     url: "http://127.0.0.1:3100/api/health",
     env: {
       APP_URL: "http://127.0.0.1:3100",
       NEXT_PUBLIC_APP_URL: "http://127.0.0.1:3100",
+      FIXTURE_MODE: "true",
+      ALLOW_DEMO_MODE: "true",
     },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
-    { name: "mobile-chromium", use: { ...devices["Pixel 7"], channel: "chrome" } },
+    { name: "chromium", use: { ...devices["Desktop Chrome"], channel: process.env.PLAYWRIGHT_CHANNEL } },
+    { name: "mobile-chromium", use: { ...devices["Pixel 7"], channel: process.env.PLAYWRIGHT_CHANNEL } },
   ],
 });

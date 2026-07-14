@@ -31,7 +31,14 @@ Before production, generate unique `SESSION_SECRET`, `USER_ID_PEPPER`, and `CRON
 
 ## Vana setup
 
-1. Deploy a stable preview origin and register a dedicated, low-balance Moksha builder identity for that exact URL.
+1. Choose a stable preview origin and register a dedicated Moksha builder identity for that exact URL. The helper below follows Vana's public EIP-712 registration flow, saves the generated private key only to the ignored `.env.local`, and prints only the public address:
+
+```bash
+npm run vana:register:moksha -- --app-url https://your-preview-origin.example
+```
+
+Use `--dry-run` first to generate and validate the separate key without submitting registration. Never run this helper with a valuable wallet key.
+
 2. Add the builder private key directly to the host's sensitive environment settings as `VANA_APP_PRIVATE_KEY`. Never paste it into chat, issues, commits, screenshots, or client variables.
 3. Set `APP_URL`, `NEXT_PUBLIC_APP_URL`, `VANA_ENV=dev`, and `VANA_NETWORK=moksha`.
 4. Confirm `/manifest.json`, `/privacy`, `/terms`, `/support`, and `/api/webhook` are public on the same origin.

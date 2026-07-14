@@ -16,7 +16,11 @@ describe("paid-read idempotency", () => {
     expect(claims.filter(({ status }) => status === "claimed")).toHaveLength(1);
     expect(claims.filter(({ status }) => status === "busy")).toHaveLength(24);
 
-    await completeRead(sessionId, userId, { safe: true });
+    const claimed = claims.find((claim) => claim.status === "claimed");
+    if (!claimed || claimed.status !== "claimed") throw new Error("claim missing");
+    await completeRead(sessionId, userId, crypto.randomUUID(), { unsafe: true });
+    await expect(claimRead(sessionId, userId)).resolves.toMatchObject({ status: "busy", state: "processing" });
+    await completeRead(sessionId, userId, claimed.claimToken, { safe: true });
     await expect(saveGrant(sessionId, userId, grant)).resolves.toBe(false);
     await expect(claimRead(sessionId, userId)).resolves.toMatchObject({ status: "cached", result: { safe: true } });
   });

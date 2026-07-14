@@ -13,7 +13,8 @@ test("landing, legal pages and fixture insight flow are usable", async ({ page }
   expect(landingA11y.violations.filter(({ impact }) => impact === "critical" || impact === "serious")).toEqual([]);
 
   await page.getByRole("button", { name: "Explore demo" }).click();
-  await expect(page.getByText(/6 signals · 3 periods/)).toBeVisible();
+  // The first local run may compile the fixture API routes on demand.
+  await expect(page.getByText(/6 signals · 3 periods/)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("Software & AI").first()).toBeVisible();
 
   await page.getByRole("button", { name: "Delete my profile" }).click();

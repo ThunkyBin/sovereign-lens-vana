@@ -8,6 +8,7 @@ export const accessRequests = pgTable(
     source: text("source").notNull(),
     scopes: jsonb("scopes").$type<string[]>().notNull(),
     state: text("state").notNull().default("pending"),
+    claimToken: text("claim_token"),
     grantCiphertext: text("grant_ciphertext"),
     result: jsonb("result"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

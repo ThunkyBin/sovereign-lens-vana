@@ -24,11 +24,11 @@ export async function POST(request: NextRequest) {
     const passport = buildInterestPassport(raw);
     const aiInsight = parsed.data.aiOptIn ? await createAiInsight(passport, auth.session.userId).catch(() => null) : null;
     const result = { passport, aiInsight, aiAvailable: Boolean(aiInsight), generatedInFixtureMode: claim.grant.grantId.startsWith("fixture-grant-") };
-    await completeRead(parsed.data.sessionId, auth.session.userId, result);
+    await completeRead(parsed.data.sessionId, auth.session.userId, claim.claimToken, result);
     return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch {
     // An ambiguous paid-read failure is not retried automatically; this protects escrow.
-    await failRead(parsed.data.sessionId, auth.session.userId);
+    await failRead(parsed.data.sessionId, auth.session.userId, claim.claimToken);
     return NextResponse.json({ error: "Read outcome is ambiguous and was stopped for escrow safety" }, { status: 503 });
   }
 }
