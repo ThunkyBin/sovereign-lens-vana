@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "sovereign-lens/creator-proof-v1",
+  "status": "verified",
+  "creatorAddress": "0x078C759c7ca71F9b402f6A8344a03100341fA188",
+  "application": "Sovereign Lens",
+  "appUrl": "https://sovereign-lens-moksha-thunkybin.vercel.app",
+  "repositoryUrl": "https://github.com/ThunkyBin/sovereign-lens-vana",
+  "vanaNetwork": "moksha",
+  "builderAddress": "0x69009c27C2e3a5B2fc4236120243dD2B1412ca75",
+  "proof": {
+    "creatorAddress": "0x078C759c7ca71F9b402f6A8344a03100341fA188",
+    "message": "Sovereign Lens Creator Attestation v1\n\nI control 0x078C759c7ca71F9b402f6A8344a03100341fA188 and publicly attest that this wallet is the creator and owner identity for Sovereign Lens.\nThis signature does not authorize a transaction, token transfer, approval, permit, or asset custody.\n\nApplication: Sovereign Lens\nApp URL: https://sovereign-lens-moksha-thunkybin.vercel.app\nRepository: https://github.com/ThunkyBin/sovereign-lens-vana\nVana network: moksha\nBuilder signer: 0x69009c27C2e3a5B2fc4236120243dD2B1412ca75\nCreator wallet: 0x078C759c7ca71F9b402f6A8344a03100341fA188\nNonce: 6k6c3WZYOJbpTX3l_xWPr5nPBUu9-ejd\nIssued At: 2026-07-15T12:22:37.201Z",
+    "signature": "0x9c1ea1328dd3d5f47296d619043f4c5324ddd7933e3abb6c6408a11f685801e11748d01f5d1c6817a2dd8028d97cca45ee707543847d31e8fabb50fad9555c8b1c",
+    "appUrl": "https://sovereign-lens-moksha-thunkybin.vercel.app",
+    "repositoryUrl": "https://github.com/ThunkyBin/sovereign-lens-vana",
+    "builderAddress": "0x69009c27C2e3a5B2fc4236120243dD2B1412ca75",
+    "network": "moksha",
+    "issuedAt": "2026-07-15T12:22:37.000Z",
+    "verifiedAt": "2026-07-15T12:23:16.000Z"
+  },
+  "verification": {
+    "standard": "EIP-191 personal_sign",
+    "instruction": "Recover the address from proof.message and proof.signature; it must equal creatorAddress.",
+    "meaning": "Public creator/owner claim only. It grants no asset, token, contract, or data permission."
+  }
+}
