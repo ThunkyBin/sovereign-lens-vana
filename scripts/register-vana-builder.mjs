@@ -75,7 +75,7 @@ async function persistPrivateKey(filePath, privateKey) {
 
 async function main() {
   const appUrl = canonicalOrigin(argument("--app-url") ?? process.env.APP_URL ?? "");
-  const envFile = resolve(argument("--env-file") ?? ".env.local");
+  const envFile = resolve(argument("--output-env-file") ?? ".env.local");
   const dryRun = process.argv.includes("--dry-run");
 
   let privateKey = process.env.VANA_APP_PRIVATE_KEY;
