@@ -6,17 +6,25 @@ const buckets = new Map<string, { count: number; resetAt: number }>();
 
 export function validateOrigin(request: NextRequest) {
   const origin = request.headers.get("origin");
-  if (!origin) return false;
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const requestHost = forwardedHost || request.headers.get("host");
+  if (!origin || !requestHost) return false;
   try {
-    return new URL(origin).origin === new URL(env.APP_URL).origin;
+    const expected = new URL(env.APP_URL);
+    const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    return new URL(origin).origin === expected.origin
+      && requestHost.toLowerCase() === expected.host.toLowerCase()
+      && (!forwardedProto || `${forwardedProto}:` === expected.protocol);
   } catch {
     return false;
   }
 }
 
 export function enforceBodyLimit(request: NextRequest, maxBytes = 16_384) {
-  const length = Number(request.headers.get("content-length") ?? "0");
-  return Number.isFinite(length) && length <= maxBytes;
+  const header = request.headers.get("content-length");
+  if (header === null) return false;
+  const length = Number(header);
+  return Number.isSafeInteger(length) && length >= 0 && length <= maxBytes;
 }
 
 export function rateLimit(key: string, limit = 30, windowMs = 60_000) {

@@ -1,0 +1,12 @@
+.git
+.github
+.tools
+.env*
+node_modules
+.next
+coverage
+output
+playwright-report
+test-results
+*.tsbuildinfo
+npm-debug.log*

@@ -1,0 +1,97 @@
+param()
+
+$ErrorActionPreference = "Stop"
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+$NodeRoot = Join-Path $RepoRoot ".tools\node-v22.23.1-win-x64"
+$Node = Join-Path $NodeRoot "node.exe"
+$Npm = Join-Path $NodeRoot "npm.cmd"
+$Vercel = Join-Path $RepoRoot ".tools\vercel-cli\node_modules\.bin\vercel.cmd"
+$ProjectFile = Join-Path $RepoRoot ".vercel\project.json"
+$AliasHost = "sovereign-lens-moksha-thunkybin.vercel.app"
+$CanonicalUrl = "https://$AliasHost"
+
+Set-Location $RepoRoot
+
+if (-not (Test-Path -LiteralPath $Node)) {
+  throw "Verified Node v22.23.1 runtime is missing. Follow docs/githubless-release.md."
+}
+$nodeVersion = (& $Node --version).Trim()
+if ($nodeVersion -ne "v22.23.1") { throw "Release requires Node v22.23.1; found $nodeVersion." }
+$env:Path = "$NodeRoot;$env:Path"
+
+if (-not (Test-Path -LiteralPath $Vercel)) {
+  throw "Pinned Vercel CLI is missing. Follow docs/githubless-release.md."
+}
+$vercelVersionOutput = (& $Vercel --version 2>&1) -join "`n"
+if ($vercelVersionOutput -notmatch '(?m)(?:^|\s)56\.2\.0(?:\s|$)') {
+  throw "Release requires Vercel CLI 56.2.0."
+}
+
+if (-not (Test-Path -LiteralPath $ProjectFile)) { throw "Vercel project link is missing. Run vercel link first." }
+$project = Get-Content -LiteralPath $ProjectFile -Raw | ConvertFrom-Json
+if ($project.projectName -ne "sovereign-lens-vana" `
+  -or $project.projectId -ne "prj_QvnDd0qaIWRPesPnQ9sAvg4wQsS4" `
+  -or $project.orgId -ne "team_Mhks0sITKglfDfPzQluu4Fn9") {
+  throw "Refusing release: .vercel/project.json does not match the Moksha project."
+}
+
+$dirty = & git status --porcelain --untracked-files=all
+if ($LASTEXITCODE -ne 0) { throw "Unable to inspect the Git worktree." }
+if ($dirty) { throw "Refusing release from a dirty worktree. Commit the intended local release first." }
+
+$who = (& $Vercel whoami --no-color 2>&1 | Where-Object { $_ -notmatch "^Vercel CLI" } | Select-Object -First 1).ToString().Trim()
+if ($LASTEXITCODE -ne 0 -or $who -ne "thunkybin") { throw "Vercel CLI must be signed in as thunkybin." }
+
+Write-Host "Running local release gates with Node $nodeVersion..." -ForegroundColor Cyan
+& $Npm run check
+if ($LASTEXITCODE -ne 0) { throw "Static, unit, or build checks failed." }
+& $Npm run test:e2e
+if ($LASTEXITCODE -ne 0) { throw "Browser/a11y checks failed." }
+
+$staticRoot = Join-Path $RepoRoot ".next\static"
+$secretNames = "VANA_APP_PRIVATE_KEY|OPENAI_API_KEY|DATABASE_URL|SESSION_SECRET|USER_ID_PEPPER|CRON_SECRET"
+$bundleHit = Get-ChildItem -LiteralPath $staticRoot -Recurse -File | Select-String -Pattern $secretNames -Quiet
+if ($bundleHit) { throw "A server-only secret name was found in the client bundle." }
+
+Write-Host "Capturing the current alias target for rollback..." -ForegroundColor Cyan
+$inspectOld = & $Vercel inspect $CanonicalUrl --no-color --timeout 45s 2>&1
+if ($LASTEXITCODE -ne 0) { throw "Unable to inspect the current Moksha alias." }
+$oldText = $inspectOld -join "`n"
+$oldMatch = [regex]::Match($oldText, 'Fetched deployment "([^" ]+\.vercel\.app)"')
+if (-not $oldMatch.Success) { $oldMatch = [regex]::Match($oldText, 'url\s+(https://[^\s]+\.vercel\.app)') }
+if (-not $oldMatch.Success) { throw "Could not capture a rollback deployment before changing the alias." }
+$PreviousDeployment = $oldMatch.Groups[1].Value
+if (-not $PreviousDeployment.StartsWith("https://")) { $PreviousDeployment = "https://$PreviousDeployment" }
+
+Write-Host "Deploying a new Vercel Preview (production is not allowed by this script)..." -ForegroundColor Cyan
+$deployOutput = & $Vercel deploy --yes --target=preview --no-color 2>&1
+if ($LASTEXITCODE -ne 0) { throw ($deployOutput -join "`n") }
+$deployText = $deployOutput -join "`n"
+$urlMatches = [regex]::Matches($deployText, 'https://[a-zA-Z0-9.-]+\.vercel\.app')
+if ($urlMatches.Count -eq 0) { throw "Vercel did not return a Preview deployment URL." }
+$DeploymentUrl = $urlMatches[$urlMatches.Count - 1].Value.TrimEnd("/")
+
+$inspectNew = & $Vercel inspect $DeploymentUrl --no-color --wait --timeout 3m 2>&1
+if ($LASTEXITCODE -ne 0 -or ($inspectNew -join "`n") -notmatch 'target\s+preview' -or ($inspectNew -join "`n") -notmatch 'status\s+.*Ready') {
+  throw "The new deployment is not a Ready Preview target."
+}
+
+Write-Host "Verifying the generated Preview before moving the stable alias..." -ForegroundColor Cyan
+& (Join-Path $PSScriptRoot "verify-preview.ps1") -BaseUrl $DeploymentUrl -ExpectedAppUrl $CanonicalUrl -SkipStatefulNegativeChecks
+
+Write-Host "Assigning the stable Moksha alias..." -ForegroundColor Cyan
+$aliasOutput = & $Vercel alias set $DeploymentUrl $AliasHost --no-color 2>&1
+if ($LASTEXITCODE -ne 0) { throw ($aliasOutput -join "`n") }
+
+try {
+  & (Join-Path $PSScriptRoot "verify-preview.ps1") -BaseUrl $CanonicalUrl -ExpectedAppUrl $CanonicalUrl
+} catch {
+  Write-Warning "Post-alias verification failed. Restoring $PreviousDeployment."
+  & $Vercel alias set $PreviousDeployment $AliasHost --no-color 2>&1 | Out-Host
+  throw
+}
+
+Write-Host "Moksha Preview released safely." -ForegroundColor Green
+Write-Host "Deployment: $DeploymentUrl"
+Write-Host "Stable URL: $CanonicalUrl"
+Write-Host "Rollback target retained: $PreviousDeployment"
