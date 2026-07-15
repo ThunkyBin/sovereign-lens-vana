@@ -38,6 +38,13 @@ type Passport = {
   learningPath: Array<{ topic: string; level: string; action: string }>;
   redactedTopics: string[];
 };
+type OwnershipSummary = {
+  status: "pending" | "verified" | "stale";
+  creatorAddress: string;
+  builderAddress: string;
+  builderAcceptance: { signature: string } | null;
+  ownership: { relationship: "bilaterally-signed" | "unverified"; onchainRegistration: string };
+};
 
 type EthereumProvider = {
   request: (request: { method: string; params?: unknown[] }) => Promise<unknown>;
@@ -92,6 +99,14 @@ const copy = {
     deleted: "Your local demo profile has been cleared.",
     error: "We couldn’t complete that request. Demo mode is still available.",
     footer: "A privacy-first experiment built with Vana.",
+    ownershipEyebrow: "PUBLIC OWNERSHIP",
+    ownershipTitle: "One creator identity. One isolated operational signer.",
+    creatorRole: "Verified signer of the creator/owner declaration",
+    creatorRolePending: "Declared creator identity — verification pending",
+    builderRole: "Dedicated Vana operational signer",
+    ownershipNote: "The declared creator wallet signed the delegation; the builder countersigns it. No creator private key is stored.",
+    ownershipPending: "Public ownership proof is pending or stale. No verified relationship is claimed until both signatures pass.",
+    verifyOwnership: "Verify both signatures",
   },
   tr: {
     navHow: "Nasıl çalışır",
@@ -135,6 +150,14 @@ const copy = {
     deleted: "Yerel demo profilin temizlendi.",
     error: "İstek tamamlanamadı. Demo modu hâlâ kullanılabilir.",
     footer: "Vana ile geliştirilen gizlilik odaklı bir deney.",
+    ownershipEyebrow: "KAMUYA AÇIK SAHİPLİK",
+    ownershipTitle: "Tek creator kimliği. Ayrı ve izole operasyon imzacısı.",
+    creatorRole: "Creator/sahiplik beyanının doğrulanmış imzacısı",
+    creatorRolePending: "Beyan edilen creator kimliği — doğrulama bekleniyor",
+    builderRole: "Ayrı Vana operasyon imzacısı",
+    ownershipNote: "Beyan edilen creator cüzdanı delegasyonu imzaladı; builder bunu karşı-imzalar. Creator private key'i saklanmaz.",
+    ownershipPending: "Kamuya açık sahiplik kanıtı bekliyor veya güncel değil. İki imza geçmeden doğrulanmış ilişki iddia edilmez.",
+    verifyOwnership: "İki imzayı doğrula",
   },
 } as const;
 
@@ -161,7 +184,11 @@ export function SovereignLens() {
   const [notice, setNotice] = useState("");
   const [passport, setPassport] = useState<Passport | null>(null);
   const [aiOptIn, setAiOptIn] = useState(false);
+  const [ownership, setOwnership] = useState<OwnershipSummary | null>(null);
   const t = copy[language];
+  const ownershipVerified = ownership?.status === "verified"
+    && ownership.ownership.relationship === "bilaterally-signed"
+    && Boolean(ownership.builderAcceptance?.signature);
 
   const topics = useMemo(() => {
     const source = passport
@@ -169,6 +196,15 @@ export function SovereignLens() {
       : fixtureTopics;
     return source.filter((topic) => !hiddenTopics.includes(topic.name));
   }, [hiddenTopics, passport]);
+
+  useEffect(() => {
+    let active = true;
+    void fetch("/creator-proof.json", { cache: "no-store" })
+      .then(readJson)
+      .then((result) => { if (active) setOwnership(result as OwnershipSummary); })
+      .catch(() => { if (active) setOwnership(null); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (flow !== "waiting" || !sessionId) return;
@@ -366,6 +402,20 @@ export function SovereignLens() {
           <div><Zap /><span>Deterministic insights</span></div>
         </section>
 
+        <section className="ownership-section" aria-labelledby="ownership-title">
+          <div className="ownership-heading">
+            <p className="eyebrow"><span />{t.ownershipEyebrow}</p>
+            <h2 id="ownership-title">{t.ownershipTitle}</h2>
+            <p>{ownershipVerified ? t.ownershipNote : t.ownershipPending}</p>
+            <a className="button button-quiet" href="/creator-proof"><ShieldCheck size={17}/>{t.verifyOwnership}</a>
+          </div>
+          <div className="ownership-grid">
+            <article><Fingerprint/><div><small>{ownershipVerified ? t.creatorRole : t.creatorRolePending}</small><code>{ownership?.creatorAddress ?? "Loading…"}</code></div><strong>{ownershipVerified ? "EIP-191 SIGNATURE VERIFIED" : "NOT VERIFIED"}</strong></article>
+            <article><LockKeyhole/><div><small>{t.builderRole}</small><code>{ownership?.builderAddress ?? "Loading…"}</code></div><strong>{ownershipVerified ? "COUNTERSIGNED" : "NOT VERIFIED"}</strong></article>
+          </div>
+          <p className="onchain-note">Vana on-chain registration release snapshot: {ownership?.ownership.onchainRegistration ?? "checking"}. No on-chain creator-owner claim is made yet.</p>
+        </section>
+
         <section className="how-section" id="how">
           <div className="section-heading">
             <p className="eyebrow"><span />{t.howEyebrow}</p>
@@ -421,7 +471,7 @@ export function SovereignLens() {
         </section>
       </main>
 
-      <footer><div className="brand"><span className="brand-mark"><Fingerprint size={18} /></span><span>Sovereign <strong>Lens</strong></span></div><p>{t.footer}</p><div><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support">Support</a></div></footer>
+      <footer><div className="brand"><span className="brand-mark"><Fingerprint size={18} /></span><span>Sovereign <strong>Lens</strong></span></div><p>{t.footer}</p><div><a href="/creator-proof">Creator proof</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support">Support</a></div></footer>
 
       {(flow === "consent" || flow === "waiting" || flow === "error") && (
         <div className="modal-backdrop" role="presentation">

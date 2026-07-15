@@ -8,6 +8,7 @@ export const accessRequests = pgTable(
     source: text("source").notNull(),
     scopes: jsonb("scopes").$type<string[]>().notNull(),
     state: text("state").notNull().default("pending"),
+    claimToken: text("claim_token"),
     grantCiphertext: text("grant_ciphertext"),
     result: jsonb("result"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -21,4 +22,16 @@ export const accessRequests = pgTable(
 export const dailyReadBudget = pgTable("daily_read_budget", {
   day: date("day").primaryKey(),
   reserved: integer("reserved").notNull().default(0),
+});
+
+export const creatorProofs = pgTable("creator_proofs", {
+  creatorAddress: text("creator_address").primaryKey(),
+  message: text("message").notNull(),
+  signature: text("signature").notNull(),
+  appUrl: text("app_url").notNull(),
+  repositoryUrl: text("repository_url").notNull(),
+  builderAddress: text("builder_address").notNull(),
+  network: text("network").notNull(),
+  issuedAt: timestamp("issued_at", { withTimezone: true }).notNull(),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull().defaultNow(),
 });

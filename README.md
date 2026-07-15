@@ -14,6 +14,26 @@ Sovereign Lens turns user-approved Vana data into a private, portable interest p
 - Session-bound, exactly-once paid-read claim with Postgres transaction protection
 - Privacy, terms, support, delete, export, health, and webhook surfaces
 - English/Turkish product UI and accessible responsive design
+- Public EIP-191 creator proof that binds the declared owner wallet to the app, repository, network, and current builder signer
+
+## Creator and signer separation
+
+The declared creator/owner wallet is `0x078C759c7ca71F9b402f6A8344a03100341fA188`. Its private key is never a server secret. The public `/creator-proof` flow asks that wallet to sign a human-readable, app-scoped EIP-191 statement; the verified proof is published at `/creator-proof.json`.
+
+The Vana builder signer remains a separate, dedicated operational key. It countersigns the hash of the creator delegation, so `/creator-proof.json` proves both sides of the relationship without exposing either private key. A creator proof establishes a public ownership claim and wallet control; it does not grant token permissions, prove sole historical authorship, or guarantee an airdrop or reward. Forks must replace `CREATOR_WALLET_ADDRESS` and create their own proof.
+
+- Live creator/builder proof: https://sovereign-lens-moksha-thunkybin.vercel.app/creator-proof.json
+- Archived creator proof: [`docs/evidence/creator-proof.json`](docs/evidence/creator-proof.json)
+- Ownership model and current protocol status: [`docs/ownership-model.md`](docs/ownership-model.md)
+
+Verify both EIP-191 signatures independently:
+
+```bash
+npm run verify:creator-proof
+```
+
+The current Moksha Gateway registration is still pending and has not reached `DataPortabilityGrantees` onchain. Until a nonzero chain record confirms `owner=creator` and `grantee=operational signer`, this project makes no on-chain creator-owner claim.
+This is explicitly a `pending-preview` release, not a confirmed Vana registration. Moksha confirmation and a real grant/read/revoke evidence set remain separate release gates.
 
 ## Safe local start
 
@@ -31,13 +51,22 @@ Before production, generate unique `SESSION_SECRET`, `USER_ID_PEPPER`, and `CRON
 
 ## Vana setup
 
-1. Deploy a stable preview origin and register a dedicated, low-balance Moksha builder identity for that exact URL.
+1. Choose a stable preview origin and register a dedicated Moksha builder identity for that exact URL. The legacy helper below follows the current pending registration shape, saves the generated private key only to the ignored `.env.local`, and prints only the public address. It registers the operational signer as its own protocol owner; it must not be used to claim that the creator wallet is the on-chain owner:
+
+```bash
+npm run vana:register:moksha -- --self-owned-builder --app-url https://your-preview-origin.example
+```
+
+Use `--dry-run` first to generate and validate the separate key without submitting registration. Never run this helper with a valuable wallet key.
+
 2. Add the builder private key directly to the host's sensitive environment settings as `VANA_APP_PRIVATE_KEY`. Never paste it into chat, issues, commits, screenshots, or client variables.
 3. Set `APP_URL`, `NEXT_PUBLIC_APP_URL`, `VANA_ENV=dev`, and `VANA_NETWORK=moksha`.
 4. Confirm `/manifest.json`, `/privacy`, `/terms`, `/support`, and `/api/webhook` are public on the same origin.
 5. Complete approve, read, export, delete, and revoke testing with Vana Data Connect/Desktop.
 
 Mainnet needs a different production builder key, registration, environment, and low escrow balance. Do not reuse the airdrop/user wallet key.
+
+Vana's public registry separates `owner` and `granteeAddress`, but this repository does not yet implement a reviewed separate-owner flow. Use [`docs/vana-owner-migration-request.md`](docs/vana-owner-migration-request.md) to confirm a safe Gateway or Vana Account migration; do not submit a guessed payload or put the creator key in an environment variable.
 
 Mainnet remains closed unless `MAINNET_CANARY=true` and the signed-in pseudonymous user exactly matches `CANARY_USER_ID`. This is intentionally a single-user canary gate, not a public-launch switch.
 

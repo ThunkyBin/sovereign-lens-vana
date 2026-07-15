@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 
+async function main() {
 const databaseUrl = process.env.TEST_DATABASE_URL;
 if (!databaseUrl || process.env.ALLOW_TEST_DATABASE_MUTATION !== "true") {
   throw new Error("Use a disposable database and set TEST_DATABASE_URL plus ALLOW_TEST_DATABASE_MUTATION=true");
@@ -17,6 +18,7 @@ await sql`CREATE TABLE IF NOT EXISTS access_requests (
   source text NOT NULL,
   scopes jsonb NOT NULL,
   state text DEFAULT 'pending' NOT NULL,
+  claim_token text,
   grant_ciphertext text,
   result jsonb,
   created_at timestamptz DEFAULT now() NOT NULL,
@@ -29,6 +31,7 @@ await sql`CREATE TABLE IF NOT EXISTS daily_read_budget (
   reserved integer DEFAULT 0 NOT NULL
 )`;
 await sql`ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS result_expires_at timestamptz`;
+await sql`ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS claim_token text`;
 await sql`DELETE FROM daily_read_budget WHERE day=current_date`;
 
 const { claimRead, completeRead, createAccessRequest, saveGrant } = await import("../src/lib/store");
@@ -52,7 +55,9 @@ try {
   await approve(first);
   const claims = await Promise.all(Array.from({ length: 25 }, () => claimRead(first, userId)));
   if (claims.filter(({ status }) => status === "claimed").length !== 1) throw new Error("exactly-once claim failed");
-  await completeRead(first, userId, { safe: true });
+  const claimed = claims.find((claim) => claim.status === "claimed");
+  if (!claimed || claimed.status !== "claimed") throw new Error("claim result missing");
+  await completeRead(first, userId, claimed.claimToken, { safe: true });
   if ((await saveGrant(first, userId, grant)) !== false) throw new Error("terminal grant replay accepted");
   if ((await claimRead(first, userId)).status !== "cached") throw new Error("result cache failed");
 
@@ -68,3 +73,9 @@ try {
   await sql`DELETE FROM access_requests WHERE user_id=${userId}`;
   await sql`DELETE FROM daily_read_budget WHERE day=current_date`;
 }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

@@ -12,11 +12,16 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/run-e2e.mjs",
     "test:db": "tsx scripts/test-db-concurrency.ts",
+    "vana:register:moksha": "node scripts/register-vana-builder.mjs",
     "test:coverage": "vitest run --coverage",
     "db:generate": "drizzle-kit generate",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build",
+    "verify:preview": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-preview.ps1",
+    "verify:creator-proof": "node scripts/verify-creator-proof.mjs",
+    "verify:vana-identity": "node scripts/verify-vana-identity.mjs",
+    "release:preview": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release-preview.ps1"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
@@ -50,5 +55,8 @@
     "tsx": "^4.23.1",
     "typescript": "^5",
     "vitest": "^4.1.10"
+  },
+  "overrides": {
+    "postcss": "8.5.19"
   }
 }
