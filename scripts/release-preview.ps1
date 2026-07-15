@@ -65,8 +65,8 @@ if ($LASTEXITCODE -ne 0) { throw "Browser/a11y checks failed." }
 
 $staticRoot = Join-Path $RepoRoot ".next\static"
 $secretNames = "VANA_APP_PRIVATE_KEY|OPENAI_API_KEY|DATABASE_URL|SESSION_SECRET|USER_ID_PEPPER|CRON_SECRET"
-$bundleHit = Get-ChildItem -LiteralPath $staticRoot -Recurse -File | Select-String -Pattern $secretNames -Quiet
-if ($bundleHit) { throw "A server-only secret name was found in the client bundle." }
+$bundleHits = @(Get-ChildItem -LiteralPath $staticRoot -Recurse -File | Select-String -Pattern $secretNames)
+if ($bundleHits.Count -gt 0) { throw "A server-only secret name was found in the client bundle." }
 
 Write-Host "Capturing the current alias target for rollback..." -ForegroundColor Cyan
 $oldResult = Invoke-Vercel @("inspect", $CanonicalUrl, "--no-color", "--timeout", "45s")
