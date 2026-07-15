@@ -421,7 +421,7 @@ export function SovereignLens() {
         </section>
       </main>
 
-      <footer><div className="brand"><span className="brand-mark"><Fingerprint size={18} /></span><span>Sovereign <strong>Lens</strong></span></div><p>{t.footer}</p><div><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support">Support</a></div></footer>
+      <footer><div className="brand"><span className="brand-mark"><Fingerprint size={18} /></span><span>Sovereign <strong>Lens</strong></span></div><p>{t.footer}</p><div><a href="/creator-proof">Creator proof</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support">Support</a></div></footer>
 
       {(flow === "consent" || flow === "waiting" || flow === "error") && (
         <div className="modal-backdrop" role="presentation">

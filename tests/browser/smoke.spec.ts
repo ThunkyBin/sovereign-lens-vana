@@ -26,3 +26,14 @@ test("landing, legal pages and fixture insight flow are usable", async ({ page }
     await expect(page.locator("main h1")).toBeVisible();
   }
 });
+
+test("creator proof is public, accessible and pending before the owner signs", async ({ page }) => {
+  await page.goto("/creator-proof");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Ownership you can verify");
+  await expect(page.getByText("0x078C759c7ca71F9b402f6A8344a03100341fA188")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign creator attestation" })).toBeVisible();
+  const a11y = await new AxeBuilder({ page: page as never })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(a11y.violations.filter(({ impact }) => impact === "critical" || impact === "serious")).toEqual([]);
+});

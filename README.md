@@ -14,6 +14,13 @@ Sovereign Lens turns user-approved Vana data into a private, portable interest p
 - Session-bound, exactly-once paid-read claim with Postgres transaction protection
 - Privacy, terms, support, delete, export, health, and webhook surfaces
 - English/Turkish product UI and accessible responsive design
+- Public EIP-191 creator proof that binds the declared owner wallet to the app, repository, network, and current builder signer
+
+## Creator and signer separation
+
+The declared creator/owner wallet is `0x078C759c7ca71F9b402f6A8344a03100341fA188`. Its private key is never a server secret. The public `/creator-proof` flow asks that wallet to sign a human-readable, app-scoped EIP-191 statement; the verified proof is published at `/creator-proof.json`.
+
+The Vana builder signer remains a separate, dedicated operational key. A creator proof establishes a public ownership claim and wallet control; it does not grant token permissions, prove sole historical authorship, or guarantee an airdrop or reward. Forks must replace `CREATOR_WALLET_ADDRESS` and create their own proof.
 
 ## Safe local start
 

@@ -23,3 +23,15 @@ export const dailyReadBudget = pgTable("daily_read_budget", {
   day: date("day").primaryKey(),
   reserved: integer("reserved").notNull().default(0),
 });
+
+export const creatorProofs = pgTable("creator_proofs", {
+  creatorAddress: text("creator_address").primaryKey(),
+  message: text("message").notNull(),
+  signature: text("signature").notNull(),
+  appUrl: text("app_url").notNull(),
+  repositoryUrl: text("repository_url").notNull(),
+  builderAddress: text("builder_address").notNull(),
+  network: text("network").notNull(),
+  issuedAt: timestamp("issued_at", { withTimezone: true }).notNull(),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull().defaultNow(),
+});
