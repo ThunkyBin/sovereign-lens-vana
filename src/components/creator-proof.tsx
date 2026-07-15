@@ -14,6 +14,8 @@ type PublicProof = {
   appUrl: string;
   repositoryUrl: string;
   proof: { signature: string; issuedAt: string; verifiedAt: string } | null;
+  builderAcceptance: { signature: string; creatorProofHash: string } | null;
+  ownership: { relationship: "bilaterally-signed" | "unverified"; onchainRegistration: "pending"; onchainOwnerClaimed: boolean; statusNature: string };
 };
 
 async function readJson(response: Response) {
@@ -67,13 +69,15 @@ export function CreatorProof() {
     }
   }
 
-  const verified = proof?.status === "verified";
+  const verified = proof?.status === "verified"
+    && proof.ownership.relationship === "bilaterally-signed"
+    && Boolean(proof.builderAcceptance?.signature);
   return <main className="creator-page">
     <Link className="brand" href="/"><span className="brand-mark"><Fingerprint size={19}/></span><span>Sovereign <strong>Lens</strong></span></Link>
     <section className="creator-hero">
       <p className="eyebrow"><span/>CREATOR PROOF</p>
-      <h1>Ownership you can verify.</h1>
-      <p>This public EIP-191 attestation binds the creator wallet to this application, repository, network and dedicated Vana builder signer.</p>
+      <h1>A creator declaration you can verify.</h1>
+      <p>This public EIP-191 attestation verifies which wallet signed the creator/owner declaration and binds it to this application, repository, network and dedicated Vana builder signer.</p>
     </section>
     <section className="creator-card">
       <div className={`proof-status ${verified ? "verified" : "pending"}`}>
@@ -85,13 +89,17 @@ export function CreatorProof() {
       <ProofRow label="Application" value={proof?.appUrl ?? "Loading…"}/>
       <ProofRow label="Repository" value={proof?.repositoryUrl ?? "Loading…"}/>
       {verified && proof?.proof ? <ProofRow label="EIP-191 signature" value={proof.proof.signature}/> : null}
+      {verified && proof?.builderAcceptance ? <ProofRow label="Builder countersignature" value={proof.builderAcceptance.signature}/> : null}
+      {verified && proof?.builderAcceptance ? <ProofRow label="Creator proof hash" value={proof.builderAcceptance.creatorProofHash}/> : null}
+      <ProofRow label="Relationship" value={proof?.ownership.relationship ?? "Loading…"}/>
+      <ProofRow label="Vana on-chain release snapshot" value={proof?.ownership.onchainRegistration ?? "Loading…"}/>
       {!verified ? <button className="button button-primary creator-action" onClick={attest} disabled={state === "signing" || !proof}>
         <Wallet size={17}/>{state === "signing" ? "Waiting for signature…" : "Sign creator attestation"}
       </button> : null}
       <p className="creator-safety"><ShieldCheck size={16}/>Message signature only: no gas, transaction, token approval, permit or custody. Anahtar veya seed phrase girilmez.</p>
       {notice ? <p className={state === "error" ? "creator-error" : "notice"} role="status">{notice}</p> : null}
     </section>
-    <p className="creator-footnote" style={{ color: "#85838d" }}>This proves control of the declared creator wallet and a public ownership claim. It does not prove sole historical authorship or promise rewards.</p>
+    <p className="creator-footnote" style={{ color: "#85838d" }}>{verified && proof?.builderAcceptance ? "Creator delegation and operational-builder acceptance are both signed." : "No verified bilateral ownership relationship is currently claimed."} Vana on-chain registration is still pending, so no on-chain creator-owner claim is made. This does not promise rewards.</p>
   </main>;
 }
 

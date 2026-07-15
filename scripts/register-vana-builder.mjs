@@ -74,6 +74,9 @@ async function persistPrivateKey(filePath, privateKey) {
 }
 
 async function main() {
+  if (!process.argv.includes("--self-owned-builder")) {
+    throw new Error("This helper creates a self-owned operational builder (ownerAddress equals granteeAddress). Pass --self-owned-builder only if that is intentional; use Vana maintainer support for a separate creator owner.");
+  }
   const appUrl = canonicalOrigin(argument("--app-url") ?? process.env.APP_URL ?? "");
   const envFile = resolve(argument("--output-env-file") ?? ".env.local");
   const dryRun = process.argv.includes("--dry-run");
@@ -139,9 +142,20 @@ async function main() {
   if (builder.granteeAddress?.toLowerCase() !== account.address.toLowerCase()) {
     throw new Error("Gateway returned a different builder address.");
   }
+  if (builder.ownerAddress?.toLowerCase() !== account.address.toLowerCase()) {
+    throw new Error("Gateway returned a different builder owner.");
+  }
+  if (builder.publicKey?.toLowerCase() !== account.publicKey.toLowerCase()) {
+    throw new Error("Gateway returned a different builder public key.");
+  }
   if (canonicalOrigin(builder.appUrl) !== appUrl) {
     throw new Error("Gateway returned a different app URL.");
   }
+
+  const statusResponse = await fetch(`${MOKSHA.gatewayUrl}/v1/builders/${account.address}/status`);
+  const statusEnvelope = await statusResponse.json().catch(() => ({}));
+  if (!statusResponse.ok) throw new Error(`Builder status could not be verified (${statusResponse.status}).`);
+  const registrationStatus = statusEnvelope.data ?? statusEnvelope;
 
   console.log(JSON.stringify({
     mode: response.status === 409 ? "already-registered" : "registered",
@@ -150,6 +164,8 @@ async function main() {
     appUrl,
     network: "moksha",
     gateway: MOKSHA.gatewayUrl,
+    status: registrationStatus.status ?? "unknown",
+    chainBlockHeight: registrationStatus.chainBlockHeight ?? null,
   }, null, 2));
 }
 

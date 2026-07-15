@@ -52,9 +52,13 @@ if ($healthResult.Response.Headers["Cache-Control"] -notmatch "no-store") {
   throw "Health response is not marked no-store."
 }
 
-$manifestResult = Get-Json "/manifest.json"
+$manifestResult = Get-Json "/manifest.json?releaseVerify=$([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())"
 Assert-Equal $manifestResult.Json.vana.appUrl $ExpectedAppUrl "manifest appUrl"
 Assert-Equal $manifestResult.Json.creator_proof_url "$ExpectedAppUrl/creator-proof.json" "manifest creator proof URL"
+Assert-Equal $manifestResult.Json.ownership.creatorAddress $ExpectedCreator "manifest creator address"
+Assert-Equal $manifestResult.Json.ownership.operationalBuilderAddress $ExpectedBuilder "manifest builder address"
+Assert-Equal $manifestResult.Json.ownership.model "creator-delegation-with-dedicated-operational-signer" "manifest ownership model"
+Assert-Equal $manifestResult.Json.ownership.onchainRegistration "pending" "manifest on-chain registration status"
 if (-not $manifestResult.Json.vana.signature -or $manifestResult.Json.vana.signature -eq "fixture-mode-not-for-production") {
   throw "Manifest does not contain a real builder signature."
 }
@@ -65,6 +69,17 @@ Assert-Equal $proofResult.Json.creatorAddress $ExpectedCreator "creator address"
 Assert-Equal $proofResult.Json.builderAddress $ExpectedBuilder "builder address"
 Assert-Equal $proofResult.Json.appUrl $ExpectedAppUrl "creator proof appUrl"
 Assert-Equal $proofResult.Json.vanaNetwork "moksha" "creator proof Vana network"
+Assert-Equal $proofResult.Json.ownership.relationship "bilaterally-signed" "creator-builder relationship"
+Assert-Equal $proofResult.Json.ownership.onchainRegistration "pending" "creator proof on-chain status"
+Assert-Equal $proofResult.Json.ownership.onchainOwnerClaimed $false "creator proof on-chain owner claim"
+if (-not $proofResult.Json.builderAcceptance.signature) { throw "Builder countersignature is missing." }
+
+$node = Join-Path (Split-Path -Parent $PSScriptRoot) ".tools\node-v22.23.1-win-x64\node.exe"
+if (-not (Test-Path -LiteralPath $node)) { throw "Verified Node 22 runtime is missing." }
+& $node (Join-Path $PSScriptRoot "verify-creator-proof.mjs") "$BaseUrl/creator-proof.json"
+if ($LASTEXITCODE -ne 0) { throw "Cryptographic creator/builder proof verification failed." }
+& $node (Join-Path $PSScriptRoot "verify-vana-identity.mjs") $BaseUrl $ExpectedAppUrl "pending-preview"
+if ($LASTEXITCODE -ne 0) { throw "Manifest or official Vana identity verification failed." }
 
 foreach ($path in @("/creator-proof", "/privacy", "/terms", "/support")) {
   $response = Get-Response $path

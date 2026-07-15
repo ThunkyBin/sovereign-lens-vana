@@ -19,6 +19,8 @@
     "db:generate": "drizzle-kit generate",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build",
     "verify:preview": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-preview.ps1",
+    "verify:creator-proof": "node scripts/verify-creator-proof.mjs",
+    "verify:vana-identity": "node scripts/verify-vana-identity.mjs",
     "release:preview": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release-preview.ps1"
   },
   "dependencies": {
